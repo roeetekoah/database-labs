@@ -1,0 +1,59 @@
+Grouped maximum with hash join
+==============================
+Sort  (cost=1927.58..1927.65 rows=28 width=28)
+    (actual time=12.069..12.073 rows=101 loops=1)
+  Sort Key: m1.vote_average DESC
+  Sort Method: quicksort  Memory: 29kB
+  Buffers: shared hit=640
+  ->  Hash Join  (cost=959.27..1926.91 rows=28 width=28)
+      (actual time=7.789..12.039 rows=101 loops=1)
+      Hash Cond: ((m1.vote_average = movies_votes.vote_average)
+          AND (m1.vote_count = max(movies_votes.vote_count)))
+      Buffers: shared hit=640
+      ->  Seq Scan on movies_votes m1  (cost=0.00..744.68 rows=42468 width=28)
+          (actual time=0.010..1.200 rows=42468 loops=1)
+          Buffers: shared hit=320
+      ->  Hash  (cost=957.92..957.92 rows=90 width=38)
+          (actual time=7.743..7.744 rows=92 loops=1)
+          Buckets: 1024  Batches: 1  Memory Usage: 12kB
+          Buffers: shared hit=320
+          ->  HashAggregate  (cost=957.02..957.92 rows=90 width=38)
+              (actual time=7.714..7.720 rows=92 loops=1)
+              Group Key: movies_votes.vote_average
+              Batches: 1  Memory Usage: 32kB
+              Buffers: shared hit=320
+              ->  Seq Scan on movies_votes  (cost=0.00..744.68 rows=42468 width=11)
+                  (actual time=0.002..1.276 rows=42468 loops=1)
+                  Buffers: shared hit=320
+Planning Time: 0.130 ms
+Execution Time: 12.109 ms
+
+Correlated maximum with composite index
+=======================================
+Sort  (cost=16245.54..16246.07 rows=212 width=28)
+  (actual time=247.746..247.749 rows=101 loops=1)
+  Sort Key: m1.vote_average DESC
+  Sort Method: quicksort  Memory: 29kB
+  Buffers: shared hit=85189 read=56
+  ->  Seq Scan on movies_votes m1  (cost=0.00..16237.35 rows=212 width=28)
+    (actual time=2.295..247.689 rows=101 loops=1)
+    Filter: (vote_count = (SubPlan 2))
+    Rows Removed by Filter: 42367
+    Buffers: shared hit=85189 read=56
+    SubPlan 2
+      ->  Result  (cost=0.35..0.36 rows=1 width=32)
+        (actual time=0.006..0.006 rows=1 loops=42468)
+        Buffers: shared hit=84869 read=56
+        InitPlan 1
+          ->  Limit  (cost=0.29..0.35 rows=1 width=5)
+            (actual time=0.005..0.005 rows=1 loops=42468)
+            Buffers: shared hit=84869 read=56
+            ->  Index Only Scan Backward using vote_avg_index on movies_votes m2
+              (cost=0.29..29.70 rows=472 width=5)
+              (actual time=0.005..0.005 rows=1 loops=42468)
+              Index Cond: ((vote_average = m1.vote_average) AND (vote_count IS NOT NULL))
+              Heap Fetches: 0
+              Index Searches: 42462
+              Buffers: shared hit=84869 read=56
+Planning Time: 0.095 ms
+Execution Time: 247.786 ms
