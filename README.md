@@ -4,8 +4,8 @@ A movie-rating query took **100.8 seconds** because it scanned the same 42,468 r
 
 | Study | Question | Evidence |
 | --- | --- | --- |
-| [Query planning](query-planning/README.md) | Can a different query shape or a composite index remove repeated work? | Three execution plans, timings and a two-way result check |
-| [Functional dependencies](dependencies/README.md) | Which attributes of a book stay constant across annual bestseller lists? | Row-level witnesses and counts of conflicting titles |
+| [Query planning](query-planning/) | Can a different query shape or a composite index remove repeated work? | Three execution plans, timings and a two-way result check |
+| [Functional dependencies](dependencies/) | Which attributes of a book stay constant across annual bestseller lists? | Row-level witnesses and counts of conflicting titles |
 
 ## Run the labs
 
